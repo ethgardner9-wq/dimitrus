@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Epic Clicker Game</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1f1c2c);
+      background-size: 400% 400%;
+      animation: gradientShift 12s ease infinite;
+      color: #fff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50% }
+      50% { background-position: 100% 50% }
+      100% { background-position: 0% 50% }
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin: 1rem 0;
+      text-shadow: 0 0 10px #00eaff;
+    }
+    #score {
+      font-size: 3rem;
+      margin: 1rem 0;
+      font-weight: bold;
+      text-shadow: 0 0 15px #ff00ff;
+    }
+    #clickButton {
+      background: linear-gradient(135deg, #00eaff, #ff00ff);
+      color: #fff;
+      border: none;
+      font-size: 2rem;
+      padding: 20px 40px;
+      margin: 20px 0;
+      cursor: pointer;
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(0,234,255,.7);
+      transition: .3s;
+      animation: pulse 2s infinite;
+    }
+    #clickButton:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 40px rgba(255,0,255,.9);
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 15px #00eaff; }
+      50% { box-shadow: 0 0 35px #ff00ff; }
+      100% { box-shadow: 0 0 15px #00eaff; }
+    }
+    #upgrades {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 30px;
+      width: 90%;
+      max-width: 1600px;
+    }
+    .upgrade-section {
+      flex: 1 1 500px;
+      background: rgba(0,0,0,.6);
+      border: 2px solid rgba(255,255,255,.2);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 0 30px rgba(0,234,255,.2);
+      backdrop-filter: blur(6px);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .upgrade-section h2 {
+      margin-top: 0;
+      border-bottom: 1px solid rgba(255,255,255,.2);
+      padding-bottom: 10px;
+      text-shadow: 0 0 8px #00eaff;
+    }
+    .upgrade {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg,#1f1c2c,#302b63);
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 12px;
+      transition: .3s;
+      box-shadow: 0 0 15px rgba(0,0,0,.6);
+    }
+    .upgrade:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 25px rgba(255,0,255,.6);
+    }
+    .upgrade img {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(255,255,255,.4);
+    }
+    .upgrade-info {
+      flex: 1;
+      text-align: left;
+    }
+    .upgrade-info h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .upgrade-info p {
+      margin: 3px 0;
+      font-size: .9rem;
+      color: #ddd;
+    }
+    .upgrade button {
+      background: linear-gradient(135deg, #00eaff, #ff00ff);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .upgrade button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(0,234,255,.8);
+    }
+    #authOverlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #authBox {
+      background: white;
+      color: black;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+    }
+    input { width: 90%; margin: 5px 0; padding: 8px; }
+    #leaderboardModal {
+      position: fixed;
+      top:0;left:0;width:100%;height:100%;
+      background:rgba(0,0,0,.7);
+      display:none;
+      justify-content:center;
+      align-items:center;
+    }
+    #leaderboardContent {
+      background:white;
+      color:black;
+      padding:20px;
+      border-radius:8px;
+      width:400px;
+      max-height:80vh;
+      overflow-y:auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth -->
+  <div id="authOverlay">
+    <div id="authBox">
+      <h2 id="formTitle">Login</h2>
+      <input type="text" id="username" placeholder="Username"><br>
+      <input type="password" id="password" placeholder="Password"><br>
+      <button id="authBtn" onclick="authAction()">Login</button>
+      <p id="authToggleLine">
+        Don’t have an account? <a href="#" onclick="toggleForm();return false;">Sign up</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Game -->
+  <h1>Epic Clicker</h1>
+  <div id="score">0</div>
+  <button id="clickButton" onclick="increaseScore()">Click Me!</button>
+  <button onclick="openLeaderboard()">🏆 Leaderboard</button>
+
+  <div id="upgrades">
+    <div class="upgrade-section">
+      <h2>Click Upgrades</h2>
+      <div id="clickUpgrades"></div>
+    </div>
+    <div class="upgrade-section">
+      <h2>Auto Clickers</h2>
+      <div id="autoUpgrades"></div>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div id="leaderboardModal">
+    <div id="leaderboardContent">
+      <h2>Top 10 Players</h2>
+      <ul id="leaderboardList"></ul>
+      <button onclick="closeLeaderboard()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://68d44098214be68f8c68d468.mockapi.io/users";
+
+    let score = 0, pointsPerClick = 1, cps = 0, currentUser = null;
+
+    const clickUpgrades = [
+      { id: 1, name: "Wood Clicker", amount: 1, cost: 10, icon: "https://cdn-icons-png.flaticon.com/512/616/616408.png" }
+    ];
+    const autoUpgrades = [
+      { id: 101, name: "Grandma", cps: 1, cost: 500, icon: "https://cdn-icons-png.flaticon.com/512/616/616408.png" }
+    ];
+
+    function updateDisplay() {
+      document.getElementById("score").textContent = score.toLocaleString();
+    }
+
+    function renderUpgrades() {
+      const cDiv = document.getElementById("clickUpgrades"); cDiv.innerHTML = "";
+      clickUpgrades.forEach(u => {
+        cDiv.innerHTML += `
+          <div class="upgrade">
+            <img src="${u.icon}">
+            <div class="upgrade-info">
+              <h3>${u.name}</h3>
+              <p>+${u.amount} per click</p>
+              <p>Cost: ${u.cost}</p>
+            </div>
+            <button onclick="buyClick(${u.id})">Buy</button>
+          </div>`;
+      });
+    }
+
+    window.buyClick = (id) => {
+      const u = clickUpgrades.find(x => x.id === id);
+      if (score >= u.cost) {
+        score -= u.cost;
+        pointsPerClick += u.amount;
+        u.cost = Math.round(u.cost * 1.5);
+        updateDisplay();
+        renderUpgrades();
+        saveGame();
+      }
+    };
+
+    window.increaseScore = () => {
+      score += pointsPerClick;
+      updateDisplay();
+      saveGame();
+    };
+
+    // ---------- Save/Load to MockAPI ----------
+    async function saveGame() {
+      if (!currentUser) return;
+      await fetch(`${API_URL}/${currentUser.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ score, pointsPerClick, cps, password: currentUser.password, username: currentUser.username })
+      });
+    }
+
+    async function loadGame() {
+      if (!currentUser) return;
+      score = currentUser.score || 0;
+      pointsPerClick = currentUser.pointsPerClick || 1;
+      cps = currentUser.cps || 0;
+      updateDisplay();
+      renderUpgrades();
+    }
+
+    // ---------- Auth ----------
+    let loginMode = true;
+    window.toggleForm = () => {
+      loginMode = !loginMode;
+      document.getElementById("formTitle").textContent = loginMode ? "Login" : "Sign Up";
+      document.getElementById("authBtn").textContent = loginMode ? "Login" : "Sign Up";
+      document.getElementById("authToggleLine").innerHTML = loginMode
+        ? `Don’t have an account? <a href="#" onclick="toggleForm();return false;">Sign up</a>`
+        : `Already have an account? <a href="#" onclick="toggleForm();return false;">Login</a>`;
+    };
+
+    window.authAction = async () => {
+      const username = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+
+      if (loginMode) {
+        const res = await fetch(API_URL);
+        const users = await res.json();
+        const user = users.find(u => u.username === username && u.password === pass);
+        if (!user) { alert("Invalid login"); return; }
+        currentUser = user;
+        document.getElementById("authOverlay").style.display = "none";
+        loadGame();
+      } else {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password: pass, score: 0, pointsPerClick: 1, cps: 0 })
+        });
+        currentUser = await res.json();
+        document.getElementById("authOverlay").style.display = "none";
+        loadGame();
+      }
+    };
+
+    // ---------- Leaderboard ----------
+    let leaderboardInterval = null;
+    window.openLeaderboard = () => {
+      updateLeaderboard();
+      document.getElementById("leaderboardModal").style.display = "flex";
+      if (!leaderboardInterval) leaderboardInterval = setInterval(updateLeaderboard, 1000);
+    };
+    window.closeLeaderboard = () => {
+      document.getElementById("leaderboardModal").style.display = "none";
+      clearInterval(leaderboardInterval);
+      leaderboardInterval = null;
+    };
+
+    async function updateLeaderboard() {
+      const res = await fetch(API_URL);
+      const users = await res.json();
+      const sorted = users.sort((a,b) => (b.score||0) - (a.score||0)).slice(0,10);
+      const list = document.getElementById("leaderboardList");
+      list.innerHTML = "";
+      sorted.forEach((u,i) => {
+        list.innerHTML += `<li><b>#${i+1}</b> ${u.username} — ${u.score?.toLocaleString()||0} pts</li>`;
+      });
+    }
+
+    renderUpgrades();
+  </script>
+</body>
+</html>
